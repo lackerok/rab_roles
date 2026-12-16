@@ -1,0 +1,6 @@
+roles/
+.ansible/
+files/*
+*.retry
+__pycache__/
+*.pyc

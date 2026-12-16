@@ -1,0 +1,56 @@
+---
+- name: Install ClickHouse
+  hosts: clickhouse
+  become: true
+  tags:
+    - clickhouse
+  roles:
+    - clickhouse
+
+  tasks:
+    - name: Check logs database
+      ansible.builtin.command:
+        cmd: clickhouse-client --query "EXISTS DATABASE logs"
+      register: logs_database
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Create logs database
+      ansible.builtin.command:
+        cmd: clickhouse-client --query "CREATE DATABASE IF NOT EXISTS logs"
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - logs_database.stdout == "0"
+
+- name: Install Vector
+  hosts: vector
+  become: true
+  tags:
+    - vector
+  roles:
+    - vector
+
+- name: Install LightHouse
+  hosts: lighthouse
+  become: true
+  tags:
+    - lighthouse
+
+  pre_tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+      when: not ansible_check_mode
+
+  roles:
+    - lighthouse

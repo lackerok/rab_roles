@@ -19,7 +19,9 @@ Vector и LightHouse на трёх виртуальных машинах Ubuntu 
 ## Версии ролей
 
 ClickHouse 1.13
+
 Vector 1.0.0
+
 LightHouse 1.0.0
 
 ## Установка и запуск
